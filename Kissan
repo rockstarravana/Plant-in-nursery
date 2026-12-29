@@ -1,0 +1,1692 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KisanPlant India — 100% Free Farmers & Nurseries Plant Marketplace</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Leaflet.js CSS & JS CDN for Interactive India Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+    }
+    /* Custom scrollbar for horizontal category pills and tables */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Leaflet map container height */
+    #indiaMap {
+      height: 500px;
+      width: 100%;
+      z-index: 1;
+      border-radius: 1rem;
+    }
+    @media (max-width: 768px) {
+      #indiaMap {
+        height: 360px;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== PROMOTION BANNER (Admin Controlled) ==================== -->
+  <div id="promoBanner" class="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white text-center py-2 px-4 text-xs sm:text-sm font-semibold shadow-sm transition-all">
+    <span id="promoBannerText">🌱 Monsoon Planting Offer: 100% Free Direct-from-Farmer Listings! Zero Commission Across India.</span>
+  </div>
+
+  <!-- ==================== HEADER & NAVIGATION ==================== -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-emerald-100 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Top Bar: Logo, Free Badge, Contact Gmail -->
+      <div class="flex flex-wrap items-center justify-between py-3 gap-2">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('shop')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-green-700 flex items-center justify-center text-white text-xl shadow-md">
+            🌿
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 id="headerSiteName" class="text-lg sm:text-xl font-extrabold text-emerald-900 tracking-tight">KisanPlant India</h1>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                100% FREE
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-500 font-medium">
+              Connecting Indian Farmers & Nurseries Directly to Customers
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs sm:text-sm">
+          <a id="headerAdminEmailLink" href="mailto:admin@kisanplant.com" class="hidden md:inline-flex items-center gap-1.5 text-slate-600 hover:text-emerald-700 bg-slate-100 hover:bg-emerald-50 px-3 py-1.5 rounded-lg transition font-medium">
+            <span>✉️</span>
+            <span id="headerAdminEmail">admin@kisanplant.com</span>
+          </a>
+          <div id="userStatusBadge" class="hidden items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">
+            <span id="userStatusName" class="font-semibold text-emerald-900 text-xs"></span>
+            <button onclick="logoutUser()" class="text-xs text-rose-600 hover:text-rose-800 font-bold ml-1">Logout</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-2.5 pt-1">
+        <button onclick="switchTab('shop')" id="nav-shop" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-sm">
+          <span>🛒</span> Shop & Price List
+        </button>
+        <button onclick="switchTab('map')" id="nav-map" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+          <span>🗺️</span> India Map (Nearby)
+        </button>
+        <button onclick="switchTab('sell')" id="nav-sell" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+          <span>🌱</span> Sell / Add Plant
+        </button>
+        <button onclick="switchTab('login')" id="nav-login" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+          <span>👤</span> Login
+        </button>
+        <button onclick="switchTab('admin')" id="nav-admin" class="nav-btn hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition items-center gap-1.5 bg-amber-100 text-amber-900 hover:bg-amber-200 border border-amber-300">
+          <span>🛡️</span> Admin Panel
+          <span id="pendingBadgeCount" class="hidden ml-1 bg-rose-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: SHOP & ALL PRICE LIST (100 PLANTS)                             -->
+    <!-- ===================================================================== -->
+    <section id="tab-shop" class="tab-section space-y-6">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-br from-emerald-800 via-emerald-700 to-green-900 rounded-2xl p-5 sm:p-7 text-white shadow-lg relative overflow-hidden">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="max-w-2xl">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-emerald-100 text-xs font-semibold mb-2 backdrop-blur-sm">
+              🌾 Direct Farm-to-Home • Zero Middlemen • 100% Free
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Explore 100+ Authentic Indian Plants & Live Nursery Prices
+            </h2>
+            <p class="text-emerald-100/90 text-sm mt-1.5">
+              Browse fruit saplings, flowering plants, indoor greens, medicinal herbs, and timber trees directly from verified Indian farmers, nursery owners, and workers.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchTab('sell')" class="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold rounded-xl text-sm shadow transition">
+              + Sell Your Plant Free
+            </button>
+            <button onclick="switchTab('map')" class="px-4 py-2.5 bg-white/15 hover:bg-white/25 text-white font-semibold rounded-xl text-sm backdrop-blur-sm border border-white/20 transition">
+              📍 Find Nearby Nursery
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shop Bar: Search, Sort, View Toggle & Category Pills -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <!-- Search Input -->
+          <div class="relative flex-1">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+            <input type="text" id="shopSearchInput" oninput="renderShop()" placeholder="Search 100+ plants by name, city, state, or nursery..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm transition" />
+          </div>
+
+          <!-- Sort & View Toggle -->
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="shopSortSelect" onchange="renderShop()" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 outline-none focus:border-emerald-500">
+              <option value="default">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name-asc">Name: A to Z</option>
+            </select>
+
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+              <button id="viewGridBtn" onclick="setShopView('grid')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition">
+                🖼️ Cards
+              </button>
+              <button id="viewTableBtn" onclick="setShopView('table')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                📋 All Price List
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Results Counter -->
+        <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+          <span id="shopResultCount" class="font-semibold text-slate-700">Showing 100 plants</span>
+          <span>Click any plant to view seller details & contact via Gmail</span>
+        </div>
+      </div>
+
+      <!-- Card Grid View -->
+      <div id="shopGridView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Full Price List Table View -->
+      <div id="shopTableView" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-emerald-50 text-emerald-900 text-xs uppercase tracking-wider border-b border-emerald-100">
+                <th class="py-3.5 px-4 font-bold">#</th>
+                <th class="py-3.5 px-4 font-bold">Plant</th>
+                <th class="py-3.5 px-4 font-bold">Category</th>
+                <th class="py-3.5 px-4 font-bold">Expected Price</th>
+                <th class="py-3.5 px-4 font-bold">Seller / Nursery</th>
+                <th class="py-3.5 px-4 font-bold">Location</th>
+                <th class="py-3.5 px-4 font-bold text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="shopTableBody" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: INDIA MAP PANEL (NEARBY NURSERIES & PLANTS)                    -->
+    <!-- ===================================================================== -->
+    <section id="tab-map" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-emerald-900 flex items-center gap-2">
+              <span>🗺️</span> India Nursery & Plant Locator Map
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Explore nurseries across India. Detect your location or pick a city to find the nearest plants and prices.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="detectUserLocation()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition flex items-center gap-1.5">
+              <span>📍</span> Detect My Location
+            </button>
+            <select id="manualCitySelect" onchange="selectManualCity()" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500">
+              <option value="">-- Or Pick Indian City --</option>
+              <!-- Populated by JS -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Interactive Leaflet Map -->
+        <div id="indiaMap" class="border border-emerald-200 shadow-inner"></div>
+      </div>
+
+      <!-- Nearest Nurseries & Plants List -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="nearbyListTitle" class="text-lg font-bold text-slate-800">
+            🌿 Nurseries & Plants Across India
+          </h3>
+          <span id="nearbyCoordsBadge" class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+            Showing all active nurseries
+          </span>
+        </div>
+        <div id="nearbyNurseriesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: SELL / ADD PLANT PANEL                                         -->
+    <!-- ===================================================================== -->
+    <section id="tab-sell" class="tab-section hidden max-w-3xl mx-auto">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <div class="mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
+            100% Free Listing • No Fees
+          </span>
+          <h2 class="text-2xl font-extrabold text-emerald-900">Sell or Add a Plant</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Are you a Nursery Owner, Nursery Worker, Farmer, or Customer? List your plant with its expected price, image, and location.
+          </p>
+        </div>
+
+        <form id="sellPlantForm" onsubmit="handleSellPlantSubmit(event)" class="space-y-5">
+          <!-- Role Selection -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Your Role *</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="sellerRole" value="Nursery Owner" checked class="peer sr-only" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center transition">
+                  <div class="text-lg">🏡</div>
+                  <div class="text-xs font-bold text-slate-800 mt-0.5">Nursery Owner</div>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="sellerRole" value="Nursery Worker" class="peer sr-only" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center transition">
+                  <div class="text-lg">🧑‍🌾</div>
+                  <div class="text-xs font-bold text-slate-800 mt-0.5">Nursery Worker</div>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="sellerRole" value="Customer / Farmer" class="peer sr-only" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center transition">
+                  <div class="text-lg">🌾</div>
+                  <div class="text-xs font-bold text-slate-800 mt-0.5">Customer / Farmer</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Plant Name *</label>
+              <input type="text" id="sellPlantName" required placeholder="e.g., Alphonso Mango Grafted" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Category *</label>
+              <select id="sellCategory" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-emerald-500 outline-none text-sm">
+                <option value="Fruit Plants">Fruit Plants</option>
+                <option value="Flowering Plants">Flowering Plants</option>
+                <option value="Indoor Plants">Indoor Plants</option>
+                <option value="Medicinal & Herbs">Medicinal & Herbs</option>
+                <option value="Spices & Plantation">Spices & Plantation</option>
+                <option value="Palms & Ornamentals">Palms & Ornamentals</option>
+                <option value="Timber & Shade Trees">Timber & Shade Trees</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Expected / Basic Price (₹ INR) *</label>
+              <input type="number" id="sellPrice" required min="1" placeholder="e.g., 150" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nursery / Seller Name *</label>
+              <input type="text" id="sellNurseryName" required placeholder="e.g., Malnad Green Nursery" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Location (City & State) *</label>
+              <select id="sellCitySelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-emerald-500 outline-none text-sm">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Contact Gmail ID *</label>
+              <input type="email" id="sellGmail" required placeholder="yourname@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Plant Description & Care Notes</label>
+            <textarea id="sellDescription" rows="3" placeholder="Mention plant height, age, pot/bag size, delivery availability..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm"></textarea>
+          </div>
+
+          <!-- Image Upload (Local File OR URL) -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <label class="block text-xs font-bold text-slate-700">Plant Image (Upload Photo or Paste Image URL)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+              <div>
+                <input type="file" id="sellImageFile" accept="image/*" onchange="previewUploadedImage(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200 cursor-pointer" />
+              </div>
+              <div>
+                <input type="url" id="sellImageUrl" oninput="previewUrlImage()" placeholder="Or paste image URL (https://...)" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs outline-none focus:border-emerald-500" />
+              </div>
+            </div>
+            <div id="sellImagePreviewContainer" class="hidden pt-2">
+              <img id="sellImagePreview" src="" alt="Preview" class="h-36 w-36 object-cover rounded-xl border border-emerald-200 shadow-sm" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition text-sm">
+            🌱 Submit Plant Listing (Free)
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: LOGIN PANEL (CUSTOMER & ADMIN)                                 -->
+    <!-- ===================================================================== -->
+    <section id="tab-login" class="tab-section hidden max-w-md mx-auto">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <!-- Switch between Customer & Admin Login -->
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-6">
+          <button id="loginTabCustomerBtn" onclick="switchLoginMode('customer')" class="py-2 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition">
+            👤 Customer / Farmer
+          </button>
+          <button id="loginTabAdminBtn" onclick="switchLoginMode('admin')" class="py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+            🛡️ Admin Only
+          </button>
+        </div>
+
+        <!-- Customer / Farmer / Nursery Login Form -->
+        <form id="customerLoginForm" onsubmit="handleCustomerLogin(event)" class="space-y-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">Customer & Nursery Login</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Sign in or register instantly for free.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+            <input type="text" id="custName" required placeholder="e.g., Ramesh Gowda" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Gmail ID *</label>
+            <input type="email" id="custGmail" required placeholder="ramesh@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Account Type *</label>
+            <select id="custRole" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-emerald-500">
+              <option value="Customer">Customer (Buyer)</option>
+              <option value="Farmer">Farmer</option>
+              <option value="Nursery Owner">Nursery Owner</option>
+              <option value="Nursery Worker">Nursery Worker</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow transition text-sm">
+            Continue Free →
+          </button>
+        </form>
+
+        <!-- Admin Login Form -->
+        <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="hidden space-y-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-amber-900">Admin Control Login</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Restricted to website owner only.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            <strong>Default Demo Setup:</strong><br />
+            Gmail: <code class="font-mono font-bold">admin@kisanplant.com</code><br />
+            Password: <code class="font-mono font-bold">admin123</code><br />
+            <span class="text-[11px] text-amber-700">(You can change these inside Admin Settings)</span>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Admin Gmail ID *</label>
+            <input type="email" id="adminEmailInput" required placeholder="admin@kisanplant.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Admin Password *</label>
+            <input type="password" id="adminPassInput" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
+          </div>
+          <button type="submit" class="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow transition text-sm">
+            🛡️ Login to Admin Panel
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: ADMIN CONTROL PANEL (ADMIN ONLY)                               -->
+    <!-- ===================================================================== -->
+    <section id="tab-admin" class="tab-section hidden space-y-6">
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold text-slate-500 uppercase">Approved Plants</div>
+          <div id="statApproved" class="text-2xl font-extrabold text-emerald-700 mt-1">100</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm">
+          <div class="text-xs font-bold text-amber-700 uppercase">Pending Approval</div>
+          <div id="statPending" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold text-slate-500 uppercase">Active Nurseries</div>
+          <div id="statNurseries" class="text-2xl font-extrabold text-blue-700 mt-1">14</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold text-slate-500 uppercase">Registered Users</div>
+          <div id="statUsers" class="text-2xl font-extrabold text-purple-700 mt-1">1</div>
+        </div>
+      </div>
+
+      <!-- Site Settings & Promotions -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+        <h3 class="text-lg font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+          <span>⚙️</span> Website Settings & Promotions Control
+        </h3>
+        <form onsubmit="saveAdminSettings(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Website Name</label>
+            <input type="text" id="settingSiteName" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Admin Contact Gmail ID</label>
+            <input type="email" id="settingAdminEmail" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Admin Login Password</label>
+            <input type="text" id="settingAdminPass" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Promotion Banner Text</label>
+            <input type="text" id="settingPromoText" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+          </div>
+          <div class="flex flex-wrap items-center gap-6 md:col-span-2 pt-1">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-700">
+              <input type="checkbox" id="settingPromoEnabled" class="w-4 h-4 accent-emerald-600 rounded" />
+              Show Promotion Banner
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-700">
+              <input type="checkbox" id="settingAutoApprove" class="w-4 h-4 accent-emerald-600 rounded" />
+              Auto-Approve New Seller Listings
+            </label>
+          </div>
+          <div class="md:col-span-2 flex flex-wrap gap-3 pt-2">
+            <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-sm transition">
+              💾 Save Settings
+            </button>
+            <button type="button" onclick="confirmResetDemoData()" class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-xl text-sm border border-rose-200 transition">
+              🔄 Reset Default 100 Plants
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Pending Approvals Queue -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-amber-200 shadow-sm">
+        <h3 class="text-lg font-extrabold text-amber-900 mb-3 flex items-center gap-2">
+          <span>⏳</span> Pending Plant Approvals
+        </h3>
+        <div id="adminPendingList" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Manage All Plants -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <h3 class="text-lg font-extrabold text-slate-800">🌿 Manage All Plants</h3>
+          <div class="flex gap-2">
+            <input type="text" id="adminPlantSearch" oninput="renderAdminPlantsTable()" placeholder="Search plants..." class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-emerald-500" />
+            <button onclick="switchTab('sell')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs sm:text-sm whitespace-nowrap">
+              + Add Plant
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-96 overflow-y-auto border border-slate-100 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-slate-50 sticky top-0 text-slate-600 uppercase text-[11px]">
+              <tr>
+                <th class="py-2.5 px-3">Plant</th>
+                <th class="py-2.5 px-3">Category</th>
+                <th class="py-2.5 px-3">Price (₹)</th>
+                <th class="py-2.5 px-3">Seller & City</th>
+                <th class="py-2.5 px-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminPlantsTableBody" class="divide-y divide-slate-100">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div>
+        <strong id="footerSiteName" class="text-emerald-800">KisanPlant India</strong> — 100% Free Platform Connecting Indian Farmers & Nurseries to Customers.
+      </div>
+      <div>
+        Admin Support: <a id="footerAdminEmail" href="mailto:admin@kisanplant.com" class="text-emerald-700 font-semibold hover:underline">admin@kisanplant.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== PLANT DETAIL MODAL ==================== -->
+  <div id="plantModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" onclick="closePlantModal(event)">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
+      <div class="relative h-56 bg-emerald-50">
+        <img id="modalPlantImg" src="" alt="Plant" class="w-full h-full object-cover" />
+        <button onclick="closePlantModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-800 font-bold shadow flex items-center justify-center">✕</button>
+        <span id="modalPlantCategory" class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-emerald-700/90 text-white text-xs font-bold shadow"></span>
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <h3 id="modalPlantName" class="text-xl font-extrabold text-slate-900"></h3>
+          <div id="modalPlantPrice" class="text-xl font-extrabold text-emerald-700 whitespace-nowrap"></div>
+        </div>
+        <p id="modalPlantDesc" class="text-sm text-slate-600"></p>
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 space-y-1.5 text-xs">
+          <div class="flex justify-between"><span class="text-slate-500">Nursery / Seller:</span><strong id="modalSellerName" class="text-slate-800"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Role:</span><span id="modalSellerRole" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold"></span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Location:</span><strong id="modalLocation" class="text-slate-800"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Seller Gmail:</span><strong id="modalGmail" class="text-emerald-700"></strong></div>
+        </div>
+        <div class="flex gap-2.5 pt-2">
+          <a id="modalContactBtn" href="#" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-center font-bold rounded-xl text-sm shadow transition">
+            ✉️ Contact Seller via Gmail
+          </a>
+          <button onclick="closePlantModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm transition">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRMATION MODAL (No confirm()) ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirmModalTitle" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirmModalMsg" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Cancel</button>
+        <button id="confirmModalOkBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. FALLBACK SVG & CURATED CATEGORY IMAGES
+    // =========================================================================
+    const FALLBACK_PLANT_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+        <rect width="400" height="300" fill="#ecfdf5"/>
+        <circle cx="200" cy="140" r="70" fill="#d1fae5"/>
+        <path d="M200 220 V120 M200 160 C160 150 140 110 170 95 C195 105 200 135 200 160 Z M200 145 C240 135 260 95 230 80 C205 90 200 120 200 145 Z" fill="#059669" stroke="#047857" stroke-width="4" stroke-linecap="round"/>
+        <text x="200" y="260" font-family="sans-serif" font-size="16" font-weight="bold" fill="#065f46" text-anchor="middle">KisanPlant India</text>
+      </svg>
+    `);
+
+    const CATEGORY_IMAGES = {
+      "Fruit Plants": [
+        "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1528825871115-3581a5387919?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=600&q=75"
+      ],
+      "Flowering Plants": [
+        "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1468327768560-75b778cbb551?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=600&q=75"
+      ],
+      "Indoor Plants": [
+        "https://images.unsplash.com/photo-1463936575829-25148e1db1b8?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1509423350716-97f9360b4e09?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?auto=format&fit=crop&w=600&q=75"
+      ],
+      "Medicinal & Herbs": [
+        "https://images.unsplash.com/photo-1515586000433-45406d8e6662?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1509587584298-0f3b3a3a1797?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1596547609652-9cf5d8d76921?auto=format&fit=crop&w=600&q=75"
+      ],
+      "Spices & Plantation": [
+        "https://images.unsplash.com/photo-1599909533730-f9d7e4f2b82a?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1532336414038-cf19250c5757?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=600&q=75"
+      ],
+      "Palms & Ornamentals": [
+        "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=600&q=75"
+      ],
+      "Timber & Shade Trees": [
+        "https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=600&q=75"
+      ]
+    };
+
+    // =========================================================================
+    // 2. INDIAN CITIES & VERIFIED NURSERIES DATABASE
+    // =========================================================================
+    const INDIAN_CITIES = [
+      { city: "Shivamogga", state: "Karnataka", lat: 13.9299, lng: 75.5681, nursery: "Malnad Agro Nursery", gmail: "malnadnursery@gmail.com" },
+      { city: "Bengaluru", state: "Karnataka", lat: 12.9716, lng: 77.5946, nursery: "Lalbagh Green Growers", gmail: "lalbaghgrowers@gmail.com" },
+      { city: "Mysuru", state: "Karnataka", lat: 12.2958, lng: 76.6394, nursery: "Chamundi Heritage Nursery", gmail: "chamundinursery@gmail.com" },
+      { city: "Pune", state: "Maharashtra", lat: 18.5204, lng: 73.8567, nursery: "Sahyadri Plant Farms", gmail: "sahyadrifarms@gmail.com" },
+      { city: "Mumbai", state: "Maharashtra", lat: 19.0760, lng: 72.8777, nursery: "Konkan Fruit & Flora", gmail: "konkanflora@gmail.com" },
+      { city: "Kochi", state: "Kerala", lat: 9.9312, lng: 76.2673, nursery: "Malabar Spice & Saplings", gmail: "malabarspices@gmail.com" },
+      { city: "Chennai", state: "Tamil Nadu", lat: 13.0827, lng: 80.2707, nursery: "Coromandel Botanicals", gmail: "coromandelplants@gmail.com" },
+      { city: "Coimbatore", state: "Tamil Nadu", lat: 11.0168, lng: 76.9558, nursery: "Nilgiri Eco Nursery", gmail: "nilgirieco@gmail.com" },
+      { city: "Hyderabad", state: "Telangana", lat: 17.3850, lng: 78.4867, nursery: "Deccan Kisan Nursery", gmail: "deccankisan@gmail.com" },
+      { city: "Rajahmundry", state: "Andhra Pradesh", lat: 17.0005, lng: 81.8040, nursery: "Kadiyam Royal Nurseries", gmail: "kadiyamroyal@gmail.com" },
+      { city: "Ahmedabad", state: "Gujarat", lat: 23.0225, lng: 72.5714, nursery: "Sabarmati Green Hub", gmail: "sabarmatigreen@gmail.com" },
+      { city: "Jaipur", state: "Rajasthan", lat: 26.9124, lng: 75.7873, nursery: "Aravalli Desert & Flora", gmail: "aravalliflora@gmail.com" },
+      { city: "Lucknow", state: "Uttar Pradesh", lat: 26.8467, lng: 80.9462, nursery: "Malihabad Mango & Plants", gmail: "malihabadplants@gmail.com" },
+      { city: "Kolkata", state: "West Bengal", lat: 22.5726, lng: 88.3639, nursery: "Bengal Hooghly Nursery", gmail: "hooghlynursery@gmail.com" }
+    ];
+
+    // =========================================================================
+    // 3. GENERATE 100 DISTINCT INDIAN PLANTS
+    // =========================================================================
+    function generate100DefaultPlants() {
+      const catalog = [
+        // Fruit Plants (20)
+        ["Alphonso Mango (Grafted)", "Fruit Plants", 180],
+        ["Kesar Mango Sapling", "Fruit Plants", 160],
+        ["Banganapalli Mango", "Fruit Plants", 150],
+        ["Dwarf Green Coconut", "Fruit Plants", 220],
+        ["Red Banana Tissue Culture", "Fruit Plants", 95],
+        ["Allahabad Safeda Guava", "Fruit Plants", 110],
+        ["Taiwan Pink Guava", "Fruit Plants", 130],
+        ["Bhagwa Pomegranate", "Fruit Plants", 120],
+        ["Kalipatti Chikoo (Sapota)", "Fruit Plants", 140],
+        ["Vietnam Super Early Jackfruit", "Fruit Plants", 190],
+        ["Kagzi Lemon (Baramasi)", "Fruit Plants", 90],
+        ["Nagpur Orange Sapling", "Fruit Plants", 150],
+        ["Custard Apple (Sitaphal)", "Fruit Plants", 115],
+        ["Red Lady Papaya", "Fruit Plants", 65],
+        ["Sweet Tamarind Grafted", "Fruit Plants", 160],
+        ["Amla (Indian Gooseberry)", "Fruit Plants", 110],
+        ["Jamun (Black Plum)", "Fruit Plants", 125],
+        ["Dragon Fruit (Red Flesh)", "Fruit Plants", 140],
+        ["Kashmiri Apple Ber", "Fruit Plants", 135],
+        ["Poona Fig (Anjeer)", "Fruit Plants", 155],
+
+        // Flowering Plants (18)
+        ["Mysore Jasmine (Mallige)", "Flowering Plants", 75],
+        ["Desi Red Rose", "Flowering Plants", 85],
+        ["Kashmiri Pink Rose", "Flowering Plants", 110],
+        ["Red Hibiscus (Dasavala)", "Flowering Plants", 70],
+        ["Yellow Hibiscus", "Flowering Plants", 80],
+        ["Bougainvillea Magenta", "Flowering Plants", 95],
+        ["African Marigold (Orange)", "Flowering Plants", 45],
+        ["Mogra (Arabian Jasmine)", "Flowering Plants", 80],
+        ["Night Queen (Raat Ki Rani)", "Flowering Plants", 90],
+        ["Parijat (Harshringar)", "Flowering Plants", 110],
+        ["Aparajita (Blue Butterfly Pea)", "Flowering Plants", 60],
+        ["Plumeria (Champa White)", "Flowering Plants", 130],
+        ["Ixora Red Dwarf", "Flowering Plants", 85],
+        ["Adenium Desert Rose", "Flowering Plants", 210],
+        ["Madhumalti (Rangoon Creeper)", "Flowering Plants", 95],
+        ["Kanakambara (Crossandra)", "Flowering Plants", 65],
+        ["Sadabahar (Vinca Periwinkle)", "Flowering Plants", 40],
+        ["Chrysanthemum (Shevanti)", "Flowering Plants", 75],
+
+        // Indoor Plants (15)
+        ["Golden Money Plant (Pothos)", "Indoor Plants", 90],
+        ["Snake Plant (Sansevieria)", "Indoor Plants", 160],
+        ["Peace Lily (Spathiphyllum)", "Indoor Plants", 220],
+        ["Areca Palm Indoor", "Indoor Plants", 250],
+        ["ZZ Plant (Zamioculcas)", "Indoor Plants", 280],
+        ["Spider Plant (Chlorophytum)", "Indoor Plants", 110],
+        ["Rubber Plant Burgundy", "Indoor Plants", 240],
+        ["Monstera Deliciosa", "Indoor Plants", 350],
+        ["Jade Plant (Crassula Ovata)", "Indoor Plants", 130],
+        ["Lucky Bamboo (3-Layer)", "Indoor Plants", 190],
+        ["Aglaonema Lipstick", "Indoor Plants", 260],
+        ["Syngonium Pink", "Indoor Plants", 120],
+        ["Boston Fern", "Indoor Plants", 140],
+        ["Fiddle Leaf Fig", "Indoor Plants", 320],
+        ["English Ivy Creeper", "Indoor Plants", 115],
+
+        // Medicinal & Herbs (15)
+        ["Krishna Tulsi (Holy Basil)", "Medicinal & Herbs", 45],
+        ["Rama Tulsi", "Medicinal & Herbs", 40],
+        ["Aloe Vera Organic", "Medicinal & Herbs", 60],
+        ["Ashwagandha Sapling", "Medicinal & Herbs", 85],
+        ["Brahmi (Bacopa Monnieri)", "Medicinal & Herbs", 70],
+        ["Giloy (Amrutballi)", "Medicinal & Herbs", 75],
+        ["Insulin Plant (Costus Igneus)", "Medicinal & Herbs", 110],
+        ["Stevia Sweet Leaf", "Medicinal & Herbs", 95],
+        ["Lemongrass Clump", "Medicinal & Herbs", 65],
+        ["Pudina (Indian Mint)", "Medicinal & Herbs", 40],
+        ["Ajwain (Indian Borage)", "Medicinal & Herbs", 55],
+        ["Shatavari Medicinal", "Medicinal & Herbs", 120],
+        ["Neem Tree Sapling", "Medicinal & Herbs", 60],
+        ["Moringa (Drumstick PKM-1)", "Medicinal & Herbs", 70],
+        ["Bael (Bilva Patra)", "Medicinal & Herbs", 90],
+
+        // Spices & Plantation (12)
+        ["Areca Nut (Mangala Variety)", "Spices & Plantation", 65],
+        ["Black Pepper (Panniyur-1)", "Spices & Plantation", 85],
+        ["Green Cardamom (Elachi)", "Spices & Plantation", 120],
+        ["Sweet Curry Leaf (Kadi Patta)", "Spices & Plantation", 55],
+        ["Clove (Lavang) Sapling", "Spices & Plantation", 150],
+        ["Nutmeg (Jaiphal) Grafted", "Spices & Plantation", 240],
+        ["Cinnamon (Dalchini)", "Spices & Plantation", 130],
+        ["Arabica Coffee Sapling", "Spices & Plantation", 95],
+        ["Allspice (Sarvasugandhi)", "Spices & Plantation", 140],
+        ["Betel Leaf (Paan Creeper)", "Spices & Plantation", 75],
+        ["Bay Leaf (Tej Patta)", "Spices & Plantation", 110],
+        ["Vanilla Orchid Vine", "Spices & Plantation", 160],
+
+        // Palms & Ornamentals (10)
+        ["Foxtail Palm", "Palms & Ornamentals", 260],
+        ["Bottle Palm", "Palms & Ornamentals", 280],
+        ["Traveler's Palm", "Palms & Ornamentals", 320],
+        ["Cycas Revoluta (Sago Palm)", "Palms & Ornamentals", 350],
+        ["Christmas Tree (Araucaria)", "Palms & Ornamentals", 220],
+        ["Thuja Morpankhi", "Palms & Ornamentals", 120],
+        ["Croton Petra", "Palms & Ornamentals", 110],
+        ["Dracaena Song of India", "Palms & Ornamentals", 140],
+        ["Ficus Bonsai Starter", "Palms & Ornamentals", 380],
+        ["Golden Duranta Hedge", "Palms & Ornamentals", 45],
+
+        // Timber & Shade Trees (10)
+        ["Mysore Sandalwood (Srigandha)", "Timber & Shade Trees", 150],
+        ["Malabar Neem (Melia Dubia)", "Timber & Shade Trees", 75],
+        ["Nilambur Teak (Tissue Culture)", "Timber & Shade Trees", 90],
+        ["Red Sanders (Rakta Chandana)", "Timber & Shade Trees", 140],
+        ["Mahogany Timber Sapling", "Timber & Shade Trees", 85],
+        ["Green Bamboo (Bheema)", "Timber & Shade Trees", 110],
+        ["Ashoka Tree (Polyalthia)", "Timber & Shade Trees", 95],
+        ["Gulmohar (Royal Poinciana)", "Timber & Shade Trees", 80],
+        ["Peepal Tree Sapling", "Timber & Shade Trees", 70],
+        ["Banyan Tree (Vata Vriksha)", "Timber & Shade Trees", 85]
+      ];
+
+      const roles = ["Nursery Owner", "Nursery Worker", "Customer / Farmer"];
+
+      return catalog.map((item, idx) => {
+        const [name, category, price] = item;
+        const loc = INDIAN_CITIES[idx % INDIAN_CITIES.length];
+        const catImgs = CATEGORY_IMAGES[category] || CATEGORY_IMAGES["Indoor Plants"];
+        const imgUrl = catImgs[idx % catImgs.length];
+        return {
+          id: idx + 1,
+          name,
+          category,
+          price,
+          sellerRole: roles[idx % roles.length],
+          nurseryName: loc.nursery,
+          city: loc.city,
+          state: loc.state,
+          lat: loc.lat,
+          lng: loc.lng,
+          gmail: loc.gmail,
+          description: `Healthy, well-rooted ${name} grown naturally at ${loc.nursery} in ${loc.city}, ${loc.state}. Ideal for Indian climate and direct farm-to-home planting.`,
+          image: imgUrl,
+          status: "approved"
+        };
+      });
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEYS = {
+      PLANTS: "kisanplant_plants_v1",
+      SETTINGS: "kisanplant_settings_v1",
+      USERS: "kisanplant_users_v1",
+      SESSION: "kisanplant_session_v1"
+    };
+
+    const DEFAULT_SETTINGS = {
+      siteName: "KisanPlant India",
+      adminEmail: "admin@kisanplant.com",
+      adminPass: "admin123",
+      promoText: "🌱 Monsoon Planting Offer: 100% Free Direct-from-Farmer Listings! Zero Commission Across India.",
+      promoEnabled: true,
+      autoApprove: false
+    };
+
+    let plants = [];
+    let settings = { ...DEFAULT_SETTINGS };
+    let registeredUsers = [];
+    let currentUser = null; // { name, gmail, role, isAdmin }
+
+    let currentShopCategory = "All";
+    let currentShopView = "grid";
+    let uploadedImageDataUrl = "";
+
+    // Leaflet map references
+    let mapInstance = null;
+    let markersLayer = null;
+    let userLocationMarker = null;
+
+    function loadState() {
+      try {
+        const savedPlants = localStorage.getItem(STORAGE_KEYS.PLANTS);
+        plants = savedPlants ? JSON.parse(savedPlants) : generate100DefaultPlants();
+        if (!savedPlants) savePlants();
+
+        const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        settings = savedSettings ? { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) } : { ...DEFAULT_SETTINGS };
+
+        const savedUsers = localStorage.getItem(STORAGE_KEYS.USERS);
+        registeredUsers = savedUsers ? JSON.parse(savedUsers) : [{ name: "Admin", gmail: "admin@kisanplant.com", role: "Admin" }];
+
+        const savedSession = localStorage.getItem(STORAGE_KEYS.SESSION);
+        currentUser = savedSession ? JSON.parse(savedSession) : null;
+      } catch (err) {
+        console.error("Error loading state:", err);
+        plants = generate100DefaultPlants();
+      }
+    }
+
+    function savePlants() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PLANTS, JSON.stringify(plants));
+      } catch (e) {
+        showToast("Storage full! Try using an image URL instead of a large file.", "error");
+      }
+    }
+
+    function saveSettingsToStorage() {
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+    }
+
+    function saveUsers() {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(registeredUsers));
+    }
+
+    function saveSession() {
+      if (currentUser) {
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.SESSION);
+      }
+    }
+
+    // =========================================================================
+    // 5. UI HELPERS (TOAST, MODAL, HEADER SYNC, TABS)
+    // =========================================================================
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const colors = type === "error"
+        ? "bg-rose-600 text-white"
+        : type === "info"
+        ? "bg-slate-800 text-white"
+        : "bg-emerald-700 text-white";
+      toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold pointer-events-auto transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    let confirmCallback = null;
+    function openConfirmModal(title, msg, onConfirm) {
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmModalMsg").textContent = msg;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById("confirmModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById("confirmModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      confirmCallback = null;
+    }
+
+    document.getElementById("confirmModalOkBtn").addEventListener("click", () => {
+      if (confirmCallback) confirmCallback();
+      closeConfirmModal();
+    });
+
+    function applySettingsToUI() {
+      document.title = `${settings.siteName} — 100% Free Farmers & Nurseries Plant Marketplace`;
+      document.getElementById("headerSiteName").textContent = settings.siteName;
+      document.getElementById("footerSiteName").textContent = settings.siteName;
+
+      document.getElementById("headerAdminEmail").textContent = settings.adminEmail;
+      document.getElementById("headerAdminEmailLink").href = `mailto:${settings.adminEmail}`;
+      document.getElementById("footerAdminEmail").textContent = settings.adminEmail;
+      document.getElementById("footerAdminEmail").href = `mailto:${settings.adminEmail}`;
+
+      const promoBanner = document.getElementById("promoBanner");
+      document.getElementById("promoBannerText").textContent = settings.promoText;
+      if (settings.promoEnabled && settings.promoText.trim() !== "") {
+        promoBanner.classList.remove("hidden");
+      } else {
+        promoBanner.classList.add("hidden");
+      }
+
+      // Sync Admin Panel inputs
+      document.getElementById("settingSiteName").value = settings.siteName;
+      document.getElementById("settingAdminEmail").value = settings.adminEmail;
+      document.getElementById("settingAdminPass").value = settings.adminPass;
+      document.getElementById("settingPromoText").value = settings.promoText;
+      document.getElementById("settingPromoEnabled").checked = settings.promoEnabled;
+      document.getElementById("settingAutoApprove").checked = settings.autoApprove;
+    }
+
+    function updateAuthUI() {
+      const badge = document.getElementById("userStatusBadge");
+      const nameSpan = document.getElementById("userStatusName");
+      const adminNav = document.getElementById("nav-admin");
+      const loginNav = document.getElementById("nav-login");
+
+      if (currentUser) {
+        badge.classList.remove("hidden");
+        badge.classList.add("flex");
+        nameSpan.textContent = `${currentUser.isAdmin ? "🛡️" : "👤"} ${currentUser.name} (${currentUser.role})`;
+        loginNav.innerHTML = `<span>👤</span> Account`;
+
+        if (currentUser.isAdmin) {
+          adminNav.classList.remove("hidden");
+          adminNav.classList.add("flex");
+        } else {
+          adminNav.classList.add("hidden");
+          adminNav.classList.remove("flex");
+        }
+      } else {
+        badge.classList.add("hidden");
+        badge.classList.remove("flex");
+        adminNav.classList.add("hidden");
+        adminNav.classList.remove("flex");
+        loginNav.innerHTML = `<span>👤</span> Login`;
+      }
+      updatePendingBadge();
+    }
+
+    function updatePendingBadge() {
+      const pendingCount = plants.filter(p => p.status === "pending").length;
+      const badge = document.getElementById("pendingBadgeCount");
+      if (pendingCount > 0) {
+        badge.textContent = pendingCount;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function switchTab(tabName) {
+      if (tabName === "admin" && (!currentUser || !currentUser.isAdmin)) {
+        showToast("Admin access required. Please login as Admin.", "error");
+        switchTab("login");
+        switchLoginMode("admin");
+        return;
+      }
+
+      document.querySelectorAll(".tab-section").forEach(sec => sec.classList.add("hidden"));
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("bg-emerald-600", "text-white", "shadow-sm");
+        if (btn.id !== "nav-admin") {
+          btn.classList.add("bg-slate-100", "text-slate-700");
+        }
+      });
+
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      if (activeBtn && tabName !== "admin") {
+        activeBtn.classList.remove("bg-slate-100", "text-slate-700");
+        activeBtn.classList.add("bg-emerald-600", "text-white", "shadow-sm");
+      }
+
+      if (tabName === "shop") renderShop();
+      if (tabName === "map") initOrRefreshMap();
+      if (tabName === "admin") renderAdminPanel();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // 6. SHOP & ALL PRICE LIST (100 PLANTS)
+    // =========================================================================
+    function renderCategoryPills() {
+      const categories = ["All", "Fruit Plants", "Flowering Plants", "Indoor Plants", "Medicinal & Herbs", "Spices & Plantation", "Palms & Ornamentals", "Timber & Shade Trees"];
+      const container = document.getElementById("categoryPills");
+      container.innerHTML = categories.map(cat => {
+        const active = cat === currentShopCategory;
+        return `
+          <button onclick="selectCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+            active
+              ? "bg-emerald-600 text-white shadow-sm"
+              : "bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
+          }">
+            ${cat}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectCategory(cat) {
+      currentShopCategory = cat;
+      renderCategoryPills();
+      renderShop();
+    }
+
+    function setShopView(view) {
+      currentShopView = view;
+      const gridBtn = document.getElementById("viewGridBtn");
+      const tableBtn = document.getElementById("viewTableBtn");
+      const gridView = document.getElementById("shopGridView");
+      const tableView = document.getElementById("shopTableView");
+
+      if (view === "grid") {
+        gridBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition";
+        tableBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        gridView.classList.remove("hidden");
+        tableView.classList.add("hidden");
+      } else {
+        tableBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition";
+        gridBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        tableView.classList.remove("hidden");
+        gridView.classList.add("hidden");
+      }
+      renderShop();
+    }
+
+    function getFilteredApprovedPlants() {
+      const q = (document.getElementById("shopSearchInput").value || "").toLowerCase().trim();
+      const sort = document.getElementById("shopSortSelect").value;
+
+      let list = plants.filter(p => p.status === "approved");
+
+      if (currentShopCategory !== "All") {
+        list = list.filter(p => p.category === currentShopCategory);
+      }
+
+      if (q) {
+        list = list.filter(p =>
+          p.name.toLowerCase().includes(q) ||
+          p.city.toLowerCase().includes(q) ||
+          p.state.toLowerCase().includes(q) ||
+          p.nurseryName.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q)
+        );
+      }
+
+      if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
+      else if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
+      else if (sort === "name-asc") list.sort((a, b) => a.name.localeCompare(b.name));
+
+      return list;
+    }
+
+    function renderShop() {
+      const list = getFilteredApprovedPlants();
+      document.getElementById("shopResultCount").textContent = `Showing ${list.length} plant${list.length !== 1 ? "s" : ""}`;
+
+      if (currentShopView === "grid") {
+        const grid = document.getElementById("shopGridView");
+        if (list.length === 0) {
+          grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 font-medium">No plants matched your search. Try another keyword!</div>`;
+          return;
+        }
+        grid.innerHTML = list.map(p => `
+          <div onclick="openPlantModal(${p.id})" class="group bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md hover:border-emerald-300 transition cursor-pointer flex flex-col">
+            <div class="relative h-44 bg-emerald-50 overflow-hidden">
+              <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_PLANT_SVG}';" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-white/90 backdrop-blur-sm text-emerald-800 text-[10px] font-bold shadow-sm">
+                ${p.category}
+              </span>
+              <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-extrabold shadow">
+                ₹${p.price}
+              </span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-2">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm line-clamp-1 group-hover:text-emerald-700 transition">${p.name}</h3>
+                <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">🏡 ${p.nurseryName}</p>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">
+                <span class="text-slate-600 font-medium">📍 ${p.city}, ${p.state}</span>
+                <span class="text-emerald-700 font-bold">Details →</span>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      } else {
+        const tbody = document.getElementById("shopTableBody");
+        if (list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-500">No plants matched your search.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = list.map((p, i) => `
+          <tr class="hover:bg-emerald-50/50 transition">
+            <td class="py-3 px-4 text-xs text-slate-400 font-semibold">${i + 1}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-3">
+                <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_PLANT_SVG}';" class="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0" />
+                <span class="font-bold text-slate-800">${p.name}</span>
+              </div>
+            </td>
+            <td class="py-3 px-4 text-xs text-slate-600">${p.category}</td>
+            <td class="py-3 px-4 font-extrabold text-emerald-700">₹${p.price}</td>
+            <td class="py-3 px-4 text-xs">
+              <div class="font-semibold text-slate-800">${p.nurseryName}</div>
+              <div class="text-[11px] text-slate-500">${p.sellerRole}</div>
+            </td>
+            <td class="py-3 px-4 text-xs text-slate-600">${p.city}, ${p.state}</td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="openPlantModal(${p.id})" class="px-3 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold rounded-lg text-xs transition">
+                View / Buy
+              </button>
+            </td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    function openPlantModal(plantId) {
+      const p = plants.find(item => item.id === plantId);
+      if (!p) return;
+
+      const imgEl = document.getElementById("modalPlantImg");
+      imgEl.src = p.image;
+      imgEl.onerror = () => { imgEl.src = FALLBACK_PLANT_SVG; };
+
+      document.getElementById("modalPlantCategory").textContent = p.category;
+      document.getElementById("modalPlantName").textContent = p.name;
+      document.getElementById("modalPlantPrice").textContent = `₹${p.price}`;
+      document.getElementById("modalPlantDesc").textContent = p.description;
+      document.getElementById("modalSellerName").textContent = p.nurseryName;
+      document.getElementById("modalSellerRole").textContent = p.sellerRole;
+      document.getElementById("modalLocation").textContent = `${p.city}, ${p.state}`;
+      document.getElementById("modalGmail").textContent = p.gmail;
+
+      const subject = encodeURIComponent(`Inquiry for ${p.name} (₹${p.price}) on ${settings.siteName}`);
+      const body = encodeURIComponent(`Hello ${p.nurseryName},\n\nI saw your listing for "${p.name}" at ₹${p.price} on ${settings.siteName}. Is it currently available?\n\nThank you!`);
+      document.getElementById("modalContactBtn").href = `mailto:${p.gmail}?subject=${subject}&body=${body}`;
+
+      const modal = document.getElementById("plantModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closePlantModal() {
+      const modal = document.getElementById("plantModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // =========================================================================
+    // 7. SELL / ADD PLANT PANEL
+    // =========================================================================
+    function populateCityDropdowns() {
+      const sellSelect = document.getElementById("sellCitySelect");
+      const mapSelect = document.getElementById("manualCitySelect");
+
+      const optionsHtml = INDIAN_CITIES.map((c, idx) =>
+        `<option value="${idx}">${c.city}, ${c.state}</option>`
+      ).join("");
+
+      sellSelect.innerHTML = optionsHtml;
+      mapSelect.innerHTML = `<option value="">-- Or Pick Indian City --</option>` + optionsHtml;
+    }
+
+    function previewUploadedImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        uploadedImageDataUrl = e.target.result;
+        document.getElementById("sellImagePreview").src = uploadedImageDataUrl;
+        document.getElementById("sellImagePreviewContainer").classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewUrlImage() {
+      const url = document.getElementById("sellImageUrl").value.trim();
+      if (url) {
+        uploadedImageDataUrl = "";
+        document.getElementById("sellImagePreview").src = url;
+        document.getElementById("sellImagePreviewContainer").classList.remove("hidden");
+      }
+    }
+
+    function handleSellPlantSubmit(e) {
+      e.preventDefault();
+      const role = document.querySelector('input[name="sellerRole"]:checked').value;
+      const name = document.getElementById("sellPlantName").value.trim();
+      const category = document.getElementById("sellCategory").value;
+      const price = parseInt(document.getElementById("sellPrice").value, 10);
+      const nurseryName = document.getElementById("sellNurseryName").value.trim();
+      const cityIdx = parseInt(document.getElementById("sellCitySelect").value, 10);
+      const loc = INDIAN_CITIES[cityIdx] || INDIAN_CITIES[0];
+      const gmail = document.getElementById("sellGmail").value.trim();
+      const description = document.getElementById("sellDescription").value.trim() || `Fresh ${name} listed directly by ${nurseryName} in ${loc.city}, ${loc.state}.`;
+      const urlInput = document.getElementById("sellImageUrl").value.trim();
+
+      const catImgs = CATEGORY_IMAGES[category] || CATEGORY_IMAGES["Indoor Plants"];
+      const finalImage = uploadedImageDataUrl || urlInput || catImgs[0];
+
+      const isApproved = settings.autoApprove || (currentUser && currentUser.isAdmin);
+
+      const newPlant = {
+        id: Date.now(),
+        name,
+        category,
+        price,
+        sellerRole: role,
+        nurseryName,
+        city: loc.city,
+        state: loc.state,
+        lat: loc.lat,
+        lng: loc.lng,
+        gmail,
+        description,
+        image: finalImage,
+        status: isApproved ? "approved" : "pending"
+      };
+
+      plants.unshift(newPlant);
+      savePlants();
+      updatePendingBadge();
+
+      document.getElementById("sellPlantForm").reset();
+      uploadedImageDataUrl = "";
+      document.getElementById("sellImagePreviewContainer").classList.add("hidden");
+
+      if (isApproved) {
+        showToast(`"${name}" is now live in the Shop!`, "success");
+        switchTab("shop");
+      } else {
+        showToast(`"${name}" submitted! Waiting for Admin approval.`, "info");
+      }
+    }
+
+    // =========================================================================
+    // 8. INDIA MAP PANEL (LEAFLET.JS + HAVERSINE NEARBY FINDER)
+    // =========================================================================
+    function initOrRefreshMap() {
+      if (!mapInstance) {
+        mapInstance = L.map("indiaMap").setView([20.5937, 78.9629], 5);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap contributors"
+        }).addTo(mapInstance);
+        markersLayer = L.layerGroup().addTo(mapInstance);
+      }
+
+      setTimeout(() => {
+        mapInstance.invalidateSize();
+      }, 200);
+
+      renderMapMarkersAndList(null, null);
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function groupApprovedByNursery() {
+      const approved = plants.filter(p => p.status === "approved");
+      const groups = {};
+      approved.forEach(p => {
+        const key = `${p.nurseryName}|${p.city}`;
+        if (!groups[key]) {
+          groups[key] = {
+            nurseryName: p.nurseryName,
+            city: p.city,
+            state: p.state,
+            lat: p.lat,
+            lng: p.lng,
+            gmail: p.gmail,
+            plants: []
+          };
+        }
+        groups[key].plants.push(p);
+      });
+      return Object.values(groups);
+    }
+
+    function renderMapMarkersAndList(userLat, userLng, locationLabel = "") {
+      if (!markersLayer) return;
+      markersLayer.clearLayers();
+
+      let nurseries = groupApprovedByNursery();
+
+      if (userLat !== null && userLng !== null) {
+        nurseries = nurseries.map(n => ({
+          ...n,
+          distanceKm: haversineKm(userLat, userLng, n.lat, n.lng)
+        })).sort((a, b) => a.distanceKm - b.distanceKm);
+
+        document.getElementById("nearbyListTitle").textContent = `📍 Nearest Nurseries to ${locationLabel || "Your Location"}`;
+        document.getElementById("nearbyCoordsBadge").textContent = `Sorted by closest distance`;
+      } else {
+        document.getElementById("nearbyListTitle").textContent = `🌿 Nurseries & Plants Across India (${nurseries.length})`;
+        document.getElementById("nearbyCoordsBadge").textContent = `Showing all active nurseries`;
+      }
+
+      // Add Markers to Leaflet Map
+      nurseries.forEach(n => {
+        const samplePlants = n.plants.slice(0, 4).map(p => `<li>• <b>${p.name}</b> — ₹${p.price}</li>`).join("");
+        const moreText = n.plants.length > 4 ? `<li class="text-emerald-700 font-semibold">+ ${n.plants.length - 4} more plants</li>` : "";
+        const distBadge = n.distanceKm !== undefined ? `<div style="color:#047857;font-weight:bold;margin-bottom:4px;">📍 ${n.distanceKm.toFixed(1)} km away</div>` : "";
+
+        const popupHtml = `
+          <div style="min-width:190px;font-family:Inter,sans-serif;font-size:12px;">
+            <div style="font-weight:800;font-size:13px;color:#065f46;">🏡 ${n.nurseryName}</div>
+            <div style="color:#475569;margin-bottom:4px;">${n.city}, ${n.state}</div>
+            ${distBadge}
+            <ul style="margin:4px 0;padding-left:0;list-style:none;">${samplePlants}${moreText}</ul>
+            <a href="mailto:${n.gmail}" style="display:inline-block;margin-top:4px;color:#059669;font-weight:700;text-decoration:underline;">✉️ ${n.gmail}</a>
+          </div>
+        `;
+
+        L.marker([n.lat, n.lng]).bindPopup(popupHtml).addTo(markersLayer);
+      });
+
+      // Render Cards below Map
+      const listContainer = document.getElementById("nearbyNurseriesList");
+      listContainer.innerHTML = nurseries.map(n => `
+        <div class="p-4 rounded-xl border border-slate-200 hover:border-emerald-300 bg-slate-50/50 transition space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-slate-900 text-sm">🏡 ${n.nurseryName}</h4>
+              <p class="text-xs text-slate-500">📍 ${n.city}, ${n.state}</p>
+            </div>
+            ${n.distanceKm !== undefined
+              ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold whitespace-nowrap">${n.distanceKm.toFixed(0)} km</span>`
+              : `<span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-bold">${n.plants.length} plants</span>`
+            }
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            ${n.plants.slice(0, 4).map(p => `
+              <button onclick="openPlantModal(${p.id})" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 text-[11px] font-medium text-slate-700 transition">
+                ${p.name} <strong class="text-emerald-700">₹${p.price}</strong>
+              </button>
+            `).join("")}
+            ${n.plants.length > 4 ? `<span class="text-[11px] text-slate-500 self-center">+${n.plants.length - 4} more</span>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function detectUserLocation() {
+      if (!navigator.geolocation) {
+        showToast("Geolocation is not supported by your browser. Please pick a city.", "error");
+        return;
+      }
+      showToast("Detecting your location...", "info");
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const { latitude, longitude } = pos.coords;
+          if (userLocationMarker) mapInstance.removeLayer(userLocationMarker);
+          userLocationMarker = L.circleMarker([latitude, longitude], {
+            radius: 9,
+            fillColor: "#2563eb",
+            color: "#ffffff",
+            weight: 3,
+            fillOpacity: 0.9
+          }).addTo(mapInstance).bindPopup("<b>You are here</b>").openPopup();
+
+          mapInstance.setView([latitude, longitude], 7);
+          renderMapMarkersAndList(latitude, longitude, "Your GPS Location");
+          showToast("Found nearest nurseries to your location!", "success");
+        },
+        () => {
+          showToast("Location permission denied. Use the Indian City dropdown instead.", "error");
+        }
+      );
+    }
+
+    function selectManualCity() {
+      const idx = document.getElementById("manualCitySelect").value;
+      if (idx === "") {
+        mapInstance.setView([20.5937, 78.9629], 5);
+        renderMapMarkersAndList(null, null);
+        return;
+      }
+      const c = INDIAN_CITIES[parseInt(idx, 10)];
+      mapInstance.setView([c.lat, c.lng], 7);
+      renderMapMarkersAndList(c.lat, c.lng, `${c.city}, ${c.state}`);
+      showToast(`Showing nurseries nearest to ${c.city}`, "success");
+    }
+
+    // =========================================================================
+    // 9. LOGIN PANEL (CUSTOMER & ADMIN)
+    // =========================================================================
+    function switchLoginMode(mode) {
+      const custBtn = document.getElementById("loginTabCustomerBtn");
+      const adminBtn = document.getElementById("loginTabAdminBtn");
+      const custForm = document.getElementById("customerLoginForm");
+      const adminForm = document.getElementById("adminLoginForm");
+
+      if (mode === "customer") {
+        custBtn.className = "py-2 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition";
+        adminBtn.className = "py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        custForm.classList.remove("hidden");
+        adminForm.classList.add("hidden");
+      } else {
+        adminBtn.className = "py-2 rounded-lg text-xs font-bold bg-white text-amber-800 shadow-sm transition";
+        custBtn.className = "py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        adminForm.classList.remove("hidden");
+        custForm.classList.add("hidden");
+      }
+    }
+
+    function handleCustomerLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById("custName").value.trim();
+      const gmail = document.getElementById("custGmail").value.trim().toLowerCase();
+      const role = document.getElementById("custRole").value;
+
+      currentUser = { name, gmail, role, isAdmin: false };
+      saveSession();
+
+      if (!registeredUsers.some(u => u.gmail === gmail)) {
+        registeredUsers.push({ name, gmail, role });
+        saveUsers();
+      }
+
+      updateAuthUI();
+      showToast(`Welcome, ${name}! You are logged in as ${role}.`, "success");
+      switchTab("shop");
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
+      const pass = document.getElementById("adminPassInput").value;
+
+      if (email === settings.adminEmail.toLowerCase() && pass === settings.adminPass) {
+        currentUser = { name: "Admin", gmail: settings.adminEmail, role: "Admin", isAdmin: true };
+        saveSession();
+        updateAuthUI();
+        showToast("Admin login successful! Welcome to Admin Panel.", "success");
+        switchTab("admin");
+      } else {
+        showToast("Invalid Admin Gmail or Password!", "error");
+      }
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      saveSession();
+      updateAuthUI();
+      showToast("Logged out successfully.", "info");
+      switchTab("shop");
+    }
+
+    // =========================================================================
+    // 10. ADMIN CONTROL PANEL
+    // =========================================================================
+    function renderAdminPanel() {
+      const approved = plants.filter(p => p.status === "approved");
+      const pending = plants.filter(p => p.status === "pending");
+      const uniqueNurseries = new Set(approved.map(p => p.nurseryName)).size;
+
+      document.getElementById("statApproved").textContent = approved.length;
+      document.getElementById("statPending").textContent = pending.length;
+      document.getElementById("statNurseries").textContent = uniqueNurseries;
+      document.getElementById("statUsers").textContent = registeredUsers.length;
+
+      // Pending Queue
+      const pendingContainer = document.getElementById("adminPendingList");
+      if (pending.length === 0) {
+        pendingContainer.innerHTML = `<p class="text-sm text-slate-500">🎉 No pending plant approvals right now.</p>`;
+      } else {
+        pendingContainer.innerHTML = pending.map(p => `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+            <div class="flex items-center gap-3">
+              <img src="${p.image}" onerror="this.onerror=null;this.src='${FALLBACK_PLANT_SVG}';" class="w-12 h-12 rounded-lg object-cover border border-amber-200" />
+              <div>
+                <div class="font-bold text-slate-900 text-sm">${p.name} — <span class="text-emerald-700">₹${p.price}</span></div>
+                <div class="text-xs text-slate-600">${p.nurseryName} (${p.sellerRole}) • ${p.city}, ${p.state} • ${p.gmail}</div>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="approvePlant(${p.id})" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs transition">
+                ✓ Approve
+              </button>
+              <button onclick="deletePlant(${p.id})" class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg text-xs transition">
+                ✕ Delete
+              </button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      renderAdminPlantsTable();
+    }
+
+    function renderAdminPlantsTable() {
+      const q = (document.getElementById("adminPlantSearch").value || "").toLowerCase().trim();
+      let list = plants.filter(p => p.status === "approved");
+      if (q) {
+        list = list.filter(p => p.name.toLowerCase().includes(q) || p.city.toLowerCase().includes(q) || p.nurseryName.toLowerCase().includes(q));
+      }
+
+      const tbody = document.getElementById("adminPlantsTableBody");
+      tbody.innerHTML = list.map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-bold text-slate-800">${p.name}</td>
+          <td class="py-2.5 px-3 text-slate-600">${p.category}</td>
+          <td class="py-2.5 px-3">
+            <input type="number" value="${p.price}" min="1" onchange="updatePlantPrice(${p.id}, this.value)" class="w-20 px-2 py-1 rounded-lg border border-slate-200 font-bold text-emerald-700 text-xs" />
+          </td>
+          <td class="py-2.5 px-3 text-slate-600">${p.nurseryName} (${p.city})</td>
+          <td class="py-2.5 px-3 text-right">
+            <button onclick="deletePlant(${p.id})" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-lg text-xs">
+              Delete
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function approvePlant(id) {
+      const p = plants.find(item => item.id === id);
+      if (!p) return;
+      p.status = "approved";
+      savePlants();
+      updatePendingBadge();
+      renderAdminPanel();
+      showToast(`Approved "${p.name}"!`, "success");
+    }
+
+    function updatePlantPrice(id, newPrice) {
+      const p = plants.find(item => item.id === id);
+      const parsed = parseInt(newPrice, 10);
+      if (!p || isNaN(parsed) || parsed < 1) return;
+      p.price = parsed;
+      savePlants();
+      showToast(`Updated price for "${p.name}" to ₹${parsed}`, "success");
+    }
+
+    function deletePlant(id) {
+      const p = plants.find(item => item.id === id);
+      if (!p) return;
+      openConfirmModal(
+        "Delete Plant Listing?",
+        `Are you sure you want to permanently remove "${p.name}"?`,
+        () => {
+          plants = plants.filter(item => item.id !== id);
+          savePlants();
+          updatePendingBadge();
+          renderAdminPanel();
+          showToast(`Deleted "${p.name}".`, "info");
+        }
+      );
+    }
+
+    function saveAdminSettings(e) {
+      e.preventDefault();
+      settings.siteName = document.getElementById("settingSiteName").value.trim() || "KisanPlant India";
+      settings.adminEmail = document.getElementById("settingAdminEmail").value.trim() || "admin@kisanplant.com";
+      settings.adminPass = document.getElementById("settingAdminPass").value || "admin123";
+      settings.promoText = document.getElementById("settingPromoText").value.trim();
+      settings.promoEnabled = document.getElementById("settingPromoEnabled").checked;
+      settings.autoApprove = document.getElementById("settingAutoApprove").checked;
+
+      saveSettingsToStorage();
+      applySettingsToUI();
+      showToast("Website settings & promotions saved!", "success");
+    }
+
+    function confirmResetDemoData() {
+      openConfirmModal(
+        "Reset Default 100 Plants?",
+        "This will restore the original 100 Indian plants database and clear custom listings.",
+        () => {
+          plants = generate100DefaultPlants();
+          savePlants();
+          updatePendingBadge();
+          renderAdminPanel();
+          showToast("Restored 100 default Indian plants!", "success");
+        }
+      );
+    }
+
+    // =========================================================================
+    // 11. INITIALIZE APPLICATION ON LOAD
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      applySettingsToUI();
+      updateAuthUI();
+      populateCityDropdowns();
+      renderCategoryPills();
+      renderShop();
+    });
+  </script>
+</body>
+</html>
+```
