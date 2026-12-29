@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#176b3a">
+  <title>ಪ್ಲಾಂಟಿನ್ | PLANTIN</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="leaf">🌱</span><span>ಪ್ಲಾಂಟಿನ್ <small>PLANTIN</small></span></a>
+    <a class="admin-link" href="#admin-info">Admin</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">WELCOME TO PLANTIN</p>
+      <h1>Bring home a little more green.</h1>
+      <p>Discover plants for your home, garden and farm.</p>
+      <a class="primary" href="#plants">Explore plants</a>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <div><p class="eyebrow">EXPLORE</p><h2>Plant categories</h2></div>
+      </div>
+      <div class="categories">
+        <button class="category active" data-category="All">All plants</button>
+        <button class="category" data-category="Fruit plants">🍋 Fruit plants</button>
+        <button class="category" data-category="Flower plants">🌺 Flower plants</button>
+        <button class="category" data-category="Indoor plants">🪴 Indoor plants</button>
+        <button class="category" data-category="Tree seedlings">🌳 Tree seedlings</button>
+      </div>
+    </section>
+
+    <section class="section" id="plants">
+      <div class="section-heading">
+        <div><p class="eyebrow">OUR COLLECTION</p><h2>Popular plants</h2></div>
+        <span class="muted" id="plant-count">3 plants</span>
+      </div>
+      <div class="products" id="products"></div>
+    </section>
+
+    <section class="admin-note" id="admin-info">
+      <span class="lock">🔒</span>
+      <div><h2>Admin-managed store</h2>
+      <p>Only the authorised nursery administrator will be able to add plants, change prices, update stock or manage orders. Customer access will be view-and-order only.</p></div>
+    </section>
+  </main>
+
+  <footer>© <span id="year"></span> PLANTIN · Grow Green, Live Green</footer>
+  <script src="app.js"></script>
+</body>
+</html>
