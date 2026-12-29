@@ -4,52 +4,112 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#176b3a">
-  <title>ಪ್ಲಾಂಟಿನ್ | PLANTIN</title>
+  <meta name="description" content="Buy and sell local plants with PLANTIN.">
+  <title>PLANTIN | Local plants, grown together</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#"><span class="leaf">🌱</span><span>ಪ್ಲಾಂಟಿನ್ <small>PLANTIN</small></span></a>
-    <a class="admin-link" href="#admin-info">Admin</a>
+    <a class="brand" href="#" aria-label="PLANTIN home"><span class="brand-icon">🌱</span><span>PLANTIN<small>LOCAL PLANT MARKET</small></span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#plants">🛍️ Shop</a>
+      <a href="#sell">Sell a plant</a>
+      <a href="#promote">Paid promotion</a>
+      <a href="#account" id="account-link">Sign in</a>
+    </nav>
   </header>
 
   <main>
     <section class="hero">
-      <p class="eyebrow">WELCOME TO PLANTIN</p>
-      <h1>Bring home a little more green.</h1>
-      <p>Discover plants for your home, garden and farm.</p>
-      <a class="primary" href="#plants">Explore plants</a>
-    </section>
-
-    <section class="section">
-      <div class="section-heading">
-        <div><p class="eyebrow">EXPLORE</p><h2>Plant categories</h2></div>
+      <div class="hero-copy">
+        <p class="eyebrow">A GREENER WAY TO SHOP LOCAL</p>
+        <h1>Find your next favourite plant.</h1>
+        <p>Discover plants from your community, or give your own plants a new home.</p>
+        <a class="button" href="#plants">Explore the shop <span aria-hidden="true">→</span></a>
       </div>
-      <div class="categories">
-        <button class="category active" data-category="All">All plants</button>
-        <button class="category" data-category="Fruit plants">🍋 Fruit plants</button>
-        <button class="category" data-category="Flower plants">🌺 Flower plants</button>
-        <button class="category" data-category="Indoor plants">🪴 Indoor plants</button>
-        <button class="category" data-category="Tree seedlings">🌳 Tree seedlings</button>
-      </div>
+      <div class="hero-art" aria-hidden="true">🪴</div>
     </section>
 
     <section class="section" id="plants">
       <div class="section-heading">
-        <div><p class="eyebrow">OUR COLLECTION</p><h2>Popular plants</h2></div>
-        <span class="muted" id="plant-count">3 plants</span>
+        <div><p class="eyebrow">SHOP LOCAL</p><h2>Plants for sale</h2></div>
+        <label class="sort-control" for="sort-price">Sort by
+          <select id="sort-price">
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+          </select>
+        </label>
       </div>
-      <div class="products" id="products"></div>
+      <div class="categories" id="categories" aria-label="Filter plants by category">
+        <button class="category active" type="button" data-category="All">All plants</button>
+        <button class="category" type="button" data-category="Fruit plants">🍋 Fruit plants</button>
+        <button class="category" type="button" data-category="Flower plants">🌺 Flower plants</button>
+        <button class="category" type="button" data-category="Indoor plants">🪴 Indoor plants</button>
+        <button class="category" type="button" data-category="Tree seedlings">🌳 Tree seedlings</button>
+      </div>
+      <p class="notice" id="shop-message" role="status">Loading plants…</p>
+      <div class="products" id="products" aria-live="polite"></div>
     </section>
 
-    <section class="admin-note" id="admin-info">
-      <span class="lock">🔒</span>
-      <div><h2>Admin-managed store</h2>
-      <p>Only the authorised nursery administrator will be able to add plants, change prices, update stock or manage orders. Customer access will be view-and-order only.</p></div>
+    <section class="section sell-section" id="sell">
+      <div class="section-heading">
+        <div><p class="eyebrow">SHARE THE GREEN</p><h2>Sell a plant</h2></div>
+      </div>
+      <div class="panel">
+        <p class="section-intro">Sign in or create a free account to submit a plant listing. Listings are reviewed before they appear in the shop.</p>
+        <div id="account">
+          <div id="signed-out">
+            <form id="auth-form" class="form-grid narrow">
+              <label>Email address<input id="auth-email" type="email" autocomplete="email" required></label>
+              <label>Password<input id="auth-password" type="password" autocomplete="current-password" minlength="8" required></label>
+              <p class="form-help" id="auth-help">Use at least 8 characters. New accounts may need to confirm their email.</p>
+              <div class="form-actions"><button class="button" id="auth-submit" type="submit">Sign in</button><button class="text-button" id="auth-mode" type="button">Create an account</button></div>
+              <p class="form-message" id="auth-message" role="status"></p>
+            </form>
+          </div>
+          <div id="signed-in" hidden>
+            <div class="signed-in-bar"><p>Signed in as <strong id="user-email"></strong></p><button class="secondary-button" id="sign-out" type="button">Sign out</button></div>
+            <form id="listing-form" class="form-grid">
+              <label>Plant name<input name="plant_name" maxlength="80" required></label>
+              <label>Category<select name="category" required><option value="Fruit plants">Fruit plants</option><option value="Flower plants">Flower plants</option><option value="Indoor plants">Indoor plants</option><option value="Tree seedlings">Tree seedlings</option></select></label>
+              <label>Price (₹)<input name="price" type="number" min="1" step="0.01" required></label>
+              <label>Plant photo<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required><span class="field-help">JPG, PNG or WebP, up to 5 MB.</span></label>
+              <label>Your area / address<input name="seller_area" maxlength="160" autocomplete="address-level2" required><span class="field-help">This will be visible to shoppers after approval. Share only details you are comfortable making public.</span></label>
+              <label>Pickup location or instructions<input name="pickup_location" maxlength="240" required><span class="field-help">Tell buyers where and how they can collect the plant.</span></label>
+              <label class="full-width">Plant details<textarea name="description" maxlength="1000" rows="4" required placeholder="Size, care notes, and anything a buyer should know"></textarea></label>
+              <div class="form-actions full-width"><button class="button" type="submit">Submit for review</button><p class="form-message" id="listing-message" role="status"></p></div>
+            </form>
+            <section class="my-listings"><h3>Your submissions</h3><div id="my-listings"></div></section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="promo-section" id="promote">
+      <div class="promo-icon" aria-hidden="true">📣</div>
+      <div><p class="eyebrow">GROW YOUR REACH</p><h2>Paid plant promotion</h2><p>Want your plant or nursery featured? Contact the PLANTIN admin to ask about a paid promotion.</p></div>
+      <a class="button promo-contact" id="promo-contact" href="#promote">Contact admin</a>
+    </section>
+
+    <section class="section admin-section" id="admin" hidden>
+      <div class="section-heading"><div><p class="eyebrow">STORE MANAGEMENT</p><h2>Admin dashboard</h2></div></div>
+      <div class="panel">
+        <h3>Listings to review</h3>
+        <p class="section-intro">Approve appropriate listings to show them in the public shop, or reject them.</p>
+        <div id="admin-listings"></div>
+      </div>
+      <div class="panel admin-settings">
+        <h3>Paid promotion contact</h3>
+        <p class="section-intro">Only an authenticated admin can change this email address.</p>
+        <form id="promo-form" class="form-grid narrow">
+          <label>Promotion contact Gmail<input id="promo-email" type="email" maxlength="254" placeholder="your-nursery@gmail.com"></label>
+          <div class="form-actions"><button class="button" type="submit">Save contact email</button><p class="form-message" id="promo-message" role="status"></p></div>
+        </form>
+      </div>
     </section>
   </main>
 
   <footer>© <span id="year"></span> PLANTIN · Grow Green, Live Green</footer>
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
